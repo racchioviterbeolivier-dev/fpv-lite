@@ -35,11 +35,7 @@ button.main{background:var(--ac);color:#fff;border-color:var(--ac);padding:9px 2
 #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
 #start .box{max-width:470px}
 #start h1{font-size:26px;margin:0 0 8px}
-#start h3{margin:10px 0 2px;font-size:16px}
 #start p{margin:6px 0}
-#pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
-#pick button{flex:1 1 30%;padding:8px 4px}
-#pick button.sel{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 </style>
 </head>
 <body>
@@ -59,7 +55,7 @@ button.main{background:var(--ac);color:#fff;border-color:var(--ac);padding:9px 2
   <h3>Drone et carte</h3>
   <label>Drone <select id="veh"><option value="0">5 pouces (freestyle)</option><option value="1">Tiny whoop</option></select></label>
   <label>Type de vol <select id="play"><option value="0">Course (portes + chrono)</option><option value="1">Freestyle (vol libre)</option></select></label>
-  <label>Carte <select id="lvl"><option value="0">Prairie (boucle)</option><option value="1">Usine abandonnée</option><option value="2">Ville</option><option value="3">Maison</option><option value="4">Magasin</option></select></label>
+  <label>Carte <select id="lvl"><option value="0">Prairie (boucle)</option><option value="1">Usine abandonnée</option></select></label>
   <h3>Vol et masse</h3>
   <label>Poids du drone (%) <input id="mass" type="range" min="50" max="180" step="5"><b></b></label>
   <p class="mut">100 % = masse normale. Plus lourd : moins vif, demande davantage de gaz et réagit plus lentement. Son moteur et impacts générés par le navigateur ; aucune connexion Internet requise. M coupe le son.</p>
@@ -76,11 +72,9 @@ button.main{background:var(--ac);color:#fff;border-color:var(--ac);padding:9px 2
 <div id="start"><div class="box">
   <h1>FPV Lite</h1>
   <p>Simulateur de quad 5 pouces pensé pour les PC modestes : rapport poussée/poids de 6, inertie des moteurs, traînée, taux réglables comme sur Betaflight.</p>
-  <h3>Choisissez une carte</h3>
-  <div id="pick"></div>
-  <p class="mut" id="mdesc"></p>
-  <p><b>Course :</b> passez les portes orange dans l’ordre pour lancer le chrono. <b>Freestyle :</b> volez librement, sans portes à suivre ni chrono imposé (mode à changer dans Réglages, touche Tab). Pour armer, gaz à zéro.</p>
+  <p><b>Course :</b> passez les portes orange dans l’ordre pour lancer le chrono. <b>Freestyle :</b> volez librement, sans portes à suivre ni chrono imposé. Pour armer, gaz à zéro.</p>
   <p><b>Radio :</b> branchez-la en USB (mode joystick), puis ouvrez Réglages pour assigner les manches.<br><b>Clavier :</b> Z/S gaz, Q/D lacet, flèches tangage et roulis (WASD sur QWERTY).</p>
+  <p><b>Freestyle :</b> entraînez-vous aux virages, flips et passages près des obstacles. La radio USB reste compatible.</p>
   <p><button id="go" class="main">Voler</button></p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -114,19 +108,9 @@ let N=9,gates=[],pill=[],cols=[],world=null;const gm=new THREE.MeshBasicMaterial
 const path=a=>{const m=1+.18*Math.sin(3*a);return new THREE.Vector3(40*m*(1-Math.cos(a)),3+1.5*Math.sin(2*a+1),-40*m*Math.sin(a))};
 function buildMap(){
   if(world)S.remove(world);world=new THREE.Group();S.add(world);gates=[];pill=[];cols=[];seed=7;
-  const ENV=[
-   {bg:0x9cc7ee,near:70,far:380,h:1,map:tx,rep:85},
-   {bg:0x6b7479,near:25,far:140,h:.8,map:txC,rep:100},
-   {bg:0x9fc3e8,near:60,far:360,h:1.05,map:txC,rep:120},
-   {bg:0x8fa9c9,near:18,far:100,h:.75,map:txC,rep:60},
-   {bg:0xb9c6d2,near:25,far:150,h:.95,map:txC,rep:80}];
-  const e=ENV[+cfg.lvl]||ENV[0];
-  S.background.set(e.bg);S.fog.color.copy(S.background);S.fog.near=e.near;S.fog.far=e.far;hemi.intensity=e.h;
-  gr.material.map=e.map;gr.material.map.repeat.set(e.rep,e.rep);gr.material.needsUpdate=true;
-  if(cfg.lvl==1){N=8;buildAb();return}
-  if(cfg.lvl==2){N=8;buildCity();return}
-  if(cfg.lvl==3){N=6;buildHouse();return}
-  if(cfg.lvl==4){N=7;buildShop();return}
+  const ab=cfg.lvl==1;
+  S.background.set(ab?0x6b7479:0x9cc7ee);S.fog.color.copy(S.background);S.fog.near=ab?25:70;S.fog.far=ab?140:380;hemi.intensity=ab?.8:1;gr.material.map=ab?txC:tx;gr.material.needsUpdate=true;
+  if(ab){N=8;buildAb();return}
   N=9;
 for(let i=0;i<N;i++){
   const a=(i+.6)/N*Math.PI*2,p=path(a),f=path(a+.03).sub(path(a-.03));gate(p.x,p.y,p.z,f.x,f.z);
@@ -147,7 +131,7 @@ if(cfg.play){
   });
 }
 }
-const gate=(x,y,z,fx,fz,rr)=>{const r=rr||(cfg.veh?1:1.85);y=Math.max(cfg.veh?y*.55:y,r+.3);const p=new THREE.Vector3(x,y,z),f=new THREE.Vector3(fx,0,fz).normalize(),m=new THREE.Mesh(new THREE.TorusGeometry(r,r*.07,8,28),gm);m.position.copy(p);m.lookAt(p.clone().add(f));world.add(m);gates.push({p,f,m,pd:null,r:r*.93})};
+const gate=(x,y,z,fx,fz)=>{const r=cfg.veh?1:1.85;y=Math.max(cfg.veh?y*.55:y,r+.3);const p=new THREE.Vector3(x,y,z),f=new THREE.Vector3(fx,0,fz).normalize(),m=new THREE.Mesh(new THREE.TorusGeometry(r,r*.07,8,28),gm);m.position.copy(p);m.lookAt(p.clone().add(f));world.add(m);gates.push({p,f,m,pd:null,r:r*.93})};
 const bx=(x,y,z,w,h,d,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y+h/2,z);world.add(m);const mat=(c===0x7a5a45||c===0x5b4a3a||c===0x4a3f35)?"wood":(c===0x6c7075||c===0x6f7478)?"metal":"concrete";cols.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2,material:mat})};
 function buildAb(){
   const cc=0x8d9298,rs=0x7a5a45,br=0x5b4a3a,dk=0x4a3f35,rf=0x6c7075;
@@ -160,47 +144,6 @@ function buildAb(){
   for(let i=0;i<6;i++){const x=-14+rnd()*28,z=-6-rnd()*58;if(Math.hypot(x,z)>9)bx(x,0,z,.8+rnd(),.4+rnd()*.4,.8+rnd(),br)}
   [[-28,-20],[-30,-58],[30,-30],[27,-62],[0,-88]].forEach(([x,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,8,12),new THREE.MeshLambertMaterial({color:0x6d5646}));m.position.set(x,4,z);world.add(m);pill.push({x,z,h:8,r:2.5,material:"stone"})});
   gate(5,3,-14,0,-1);gate(1,5,-28,0,-1);gate(6,3,-42,0,-1);gate(0,4.5,-55,0,-1);gate(-4,3.5,-64,-1,.3);gate(-12,3,-50,0,1);gate(-2,3,-32,0,1);gate(-3,4,-8,0,1);
-}
-function buildCity(){
-  const cs=[0x8d99a6,0x9aa5b1,0x7f8b99,0xa8b0ba,0x6f7d8c,0x95a0ad];let ci=0;
-  for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
-    if(gx==0&&gz==0)continue;
-    const x0=gx*36+(rnd()-.5)*3,z0=gz*36+(rnd()-.5)*3,w=12+rnd()*8,d=12+rnd()*8,h=(gx&&gz)?16+rnd()*20:8+rnd()*9;
-    bx(x0,0,z0,w,h,d,cs[ci++%cs.length]);
-    if(rnd()<.5)bx(x0+(rnd()-.5)*w*.5,0,z0+(rnd()-.5)*d*.5,4+rnd()*3,3+rnd()*4,4+rnd()*3,cs[ci%cs.length]);
-  }
-  for(let k=0;k<12;k++){const a=k/12*Math.PI*2,x=Math.cos(a)*22,z=Math.sin(a)*22,m=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,6,6),new THREE.MeshLambertMaterial({color:0x555b63}));m.position.set(x,3,z);world.add(m);pill.push({x,z,h:6,r:.16,material:"metal"})}
-  for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r=k%2?16:21;gate(Math.cos(a)*r,2.6+1.4*Math.sin(a*2),Math.sin(a)*r,-Math.sin(a),Math.cos(a))}
-}
-function buildHouse(){
-  const wl=0xcfd6dd,wd=0x7a5a45,dk=0x5b4a3a,H=3.4,T=.4;
-  const fl=new THREE.Mesh(new THREE.BoxGeometry(26.4,.08,18.4),new THREE.MeshLambertMaterial({color:0x9c7b52}));fl.position.y=.04;world.add(fl);
-  bx(-7.5,0,9,11,H,T,wl);bx(7.5,0,9,11,H,T,wl);bx(0,2.8,9,4,H-2.8,T,wl);
-  bx(0,0,-9,26,H,T,wl);bx(-13,0,0,T,H,18.4,wl);bx(13,0,0,T,H,18.4,wl);
-  bx(3,0,-4.75,T,H,9,wl);bx(3,0,6.25,T,H,5.5,wl);
-  bx(-5,0,-6,T,H,6,wl);bx(-5,0,1.75,T,H,2.5,wl);
-  bx(-1,0,7.2,4.2,.9,1.3,0x4a6b8a);bx(-1,0,4.6,2.2,.7,1.1,wd);bx(-1,0,-7.6,3,.9,.8,dk);
-  bx(-12.2,0,-4,1.2,1,8,wd);bx(-8.5,0,-1,2,.8,1.2,wd);
-  bx(9,0,-5.5,3.4,.6,4.6,wd);bx(12.2,0,3,1.2,2.3,3,dk);bx(6.5,0,-8,1,.5,1,dk);
-  for(const [x,z] of [[-18,-13],[17,-12],[-20,6],[19,8],[0,-14]]){
-    const t=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,2.4,8),new THREE.MeshLambertMaterial({color:0x6d5646}));t.position.set(x,1.2,z);world.add(t);
-    const f=new THREE.Mesh(new THREE.SphereGeometry(1.7,10,8),new THREE.MeshLambertMaterial({color:0x4e7c3a}));f.position.set(x,3.4,z);world.add(f);
-    pill.push({x,z,h:2.4,r:.4,material:"wood"});
-  }
-  const r1=cfg.veh?.9:1.2;
-  gate(0,1.5,9,0,-1,r1);gate(-1,1.5,5.6,0,-1,r1);gate(3,1.5,1.75,1,0,r1);gate(8,1.5,-2,0,-1,r1);gate(-5,1.5,-1.25,-1,0,r1);gate(-9,1.5,-5,0,-1,r1);
-}
-function buildShop(){
-  const wl=0xcfd4da,sh=0x6c7075,wd=0x7a5a45;
-  const fl=new THREE.Mesh(new THREE.BoxGeometry(44.4,.08,30.4),new THREE.MeshLambertMaterial({color:0xd8dde2}));fl.position.y=.04;world.add(fl);
-  bx(-13.5,0,15,17,7,1,wl);bx(13.5,0,15,17,7,1,wl);bx(0,5.5,15,10,1.5,1,wl);
-  bx(0,0,-15,45,7,1,wl);bx(-22,0,0,1,7,31,wl);bx(22,0,0,1,7,31,wl);
-  for(const z of[-10,-4,2,8])bx(-2,0,z,20,1.8,1.2,sh);
-  bx(-8,0,11.5,3.4,1.1,1.4,wd);bx(-1,0,11.5,3.4,1.1,1.4,wd);
-  bx(-18,0,-12,2,3.2,2,sh);bx(-14,0,-12,2,3.2,2,sh);
-  bx(15,0,7,2,1,2,wd);bx(18,0,-8,1.6,.9,1.6,wd);
-  for(const [x,z] of [[12,-4],[12,5],[-16,4]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,7,10),new THREE.MeshLambertMaterial({color:0xb6bdc6}));m.position.set(x,3.5,z);world.add(m);pill.push({x,z,h:7,r:.4,material:"concrete"})}
-  gate(-16,1.8,-13,1,0);gate(-9,2.4,-7,1,0);gate(-2,1.6,-1,1,0);gate(5,2.6,5,1,0);gate(12,1.8,11,1,0);gate(16,2.6,-1,1,0);gate(-13,2,5,1,0);
 }
 const paintGates=()=>gates.forEach((g,i)=>{g.m.material=i==nxt?gn:gm;g.m.visible=!cfg.play;});
 
@@ -345,13 +288,7 @@ addEventListener("keydown",e=>{
 });
 addEventListener("keyup",e=>keys[e.code]=0);
 addEventListener("resize",fit);
-const MAPS=[["Prairie","Grande boucle au milieu des champs, portes et piliers colorés."],["Usine abandonnée","Bâtiment rouillé : couloirs étroits, poutres et barils."],["Ville","Immeubles et rues : circuit rapide entre les tours."],["Maison","Intérieur d’une maison : pièces, meubles et portes à franchir."],["Magasin","Rayonnages, caisses et piliers : slalom dans les allées."]];
-function paintPick(){
-  $("pick").innerHTML=MAPS.map((m,i)=>`<button data-l="${i}" class="${i==cfg.lvl?"sel":""}">${m[0]}</button>`).join("");
-  $("mdesc").textContent=MAPS[+cfg.lvl]?MAPS[+cfg.lvl][1]:"";
-}
-$("pick").onclick=e=>{const l=e.target.dataset.l;if(l==null||l==="")return;cfg.lvl=+l;$("lvl").value=l;lapT=0;buildMap();reset();paintPick();save();};
-paintPick();paintMap();setVeh();fit();buildMap();reset();
+paintMap();setVeh();fit();buildMap();reset();
 
 function frame(now){
   requestAnimationFrame(frame);fr++;
