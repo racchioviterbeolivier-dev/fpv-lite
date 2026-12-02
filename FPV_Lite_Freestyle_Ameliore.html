@@ -101,30 +101,30 @@ const fillLight=new THREE.DirectionalLight(0xc5ddff,.22);fillLight.position.set(
 const cv=document.createElement("canvas");cv.width=cv.height=256;
 const cx=cv.getContext("2d");
 const grassGrad=cx.createLinearGradient(0,0,256,256);grassGrad.addColorStop(0,"#527f43");grassGrad.addColorStop(.5,"#648c4b");grassGrad.addColorStop(1,"#719b50");cx.fillStyle=grassGrad;cx.fillRect(0,0,256,256);
-for(let i=0;i<170;i++){cx.fillStyle=["#4a7a3d","#5f8f4a","#79a45c","#3f6e38","#6f9c4e"][i%5];cx.globalAlpha=.09+Math.random()*.15;cx.beginPath();cx.ellipse(Math.random()*256,Math.random()*256,10+Math.random()*30,8+Math.random()*26,Math.random()*3,0,7);cx.fill()}
+for(let i=0;i<170;i++){cx.fillStyle=["#436f37","#5f8f4a","#7fa858","#35622e","#79a24c"][i%5];cx.globalAlpha=.14+Math.random()*.2;cx.beginPath();cx.ellipse(Math.random()*256,Math.random()*256,10+Math.random()*30,8+Math.random()*26,Math.random()*3,0,7);cx.fill()}
 cx.globalAlpha=1;
-for(let i=0;i<2800;i++){const x=Math.random()*256,y=Math.random()*256;cx.fillStyle=["#3e713b","#5e9148","#83a95b","#456f39","#6f9c4e"][i%5];cx.globalAlpha=.22+Math.random()*.42;cx.fillRect(x,y,1,1+Math.random()*4)}cx.globalAlpha=1;
-for(let i=0;i<90;i++){const x=Math.random()*256,y=Math.random()*256,r=.7+Math.random()*1.4;cx.fillStyle=["#8d9188","#9aa08f","#7e8378"][i%3];cx.globalAlpha=.25+Math.random()*.3;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.globalAlpha=1;
+for(let i=0;i<3200;i++){const x=Math.random()*256,y=Math.random()*256;cx.fillStyle=["#2f5c2e","#3e713b","#5e9148","#83a95b","#456f39","#8fb35e"][i%6];cx.globalAlpha=.45+Math.random()*.45;cx.fillRect(x,y,1+Math.random()*1.6,1+Math.random()*4)}cx.globalAlpha=1;
+for(let i=0;i<90;i++){const x=Math.random()*256,y=Math.random()*256,r=.8+Math.random()*1.6;cx.fillStyle=["#8d9188","#9aa08f","#7e8378"][i%3];cx.globalAlpha=.4+Math.random()*.35;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.globalAlpha=1;
 const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(85,85);tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
 const gr=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.MeshStandardMaterial({map:tx,color:0xffffff,roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.y=-.015;S.add(gr);
 const cv2=document.createElement("canvas");cv2.width=cv2.height=256;const c2=cv2.getContext("2d");
 const cGrad=c2.createLinearGradient(0,0,256,256);cGrad.addColorStop(0,"#83888c");cGrad.addColorStop(1,"#74797d");c2.fillStyle=cGrad;c2.fillRect(0,0,256,256);
-for(let i=0;i<2600;i++){const x=Math.random()*256,y=Math.random()*256;c2.fillStyle=Math.random()<.5?"#6f7478":"#8d9296";c2.globalAlpha=.07+Math.random()*.2;c2.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}c2.globalAlpha=1;
-for(let i=0;i<12;i++){c2.strokeStyle="#63686c";c2.globalAlpha=.2+Math.random()*.18;c2.lineWidth=.6+Math.random()*.6;c2.beginPath();let x=Math.random()*256,y=Math.random()*256;c2.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*46;y+=(Math.random()-.5)*46;c2.lineTo(x,y)}c2.stroke()}c2.globalAlpha=1;
+for(let i=0;i<3000;i++){const x=Math.random()*256,y=Math.random()*256;c2.fillStyle=Math.random()<.5?"#61666a":"#9aa0a5";c2.globalAlpha=.12+Math.random()*.3;c2.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}c2.globalAlpha=1;
+for(let i=0;i<14;i++){c2.strokeStyle="#5c6165";c2.globalAlpha=.3+Math.random()*.25;c2.lineWidth=.6+Math.random()*.6;c2.beginPath();let x=Math.random()*256,y=Math.random()*256;c2.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*46;y+=(Math.random()-.5)*46;c2.lineTo(x,y)}c2.stroke()}c2.globalAlpha=1;
 c2.strokeStyle="rgba(88,93,98,.3)";c2.lineWidth=1.4;c2.strokeRect(1,1,254,254);
 const txC=new THREE.CanvasTexture(cv2);txC.wrapS=txC.wrapT=THREE.RepeatWrapping;txC.repeat.set(100,100);txC.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
 const cv3=document.createElement("canvas");cv3.width=cv3.height=256;const c3=cv3.getContext("2d");
 const planks=["#94714c","#8a6a48","#9c7b52","#82613f"];
 for(let y=0;y<256;y+=32){c3.fillStyle=planks[(y/32)%4];c3.fillRect(0,y,256,30);
- for(let i=0;i<46;i++){c3.fillStyle="rgba(60,40,20,"+(0.05+Math.random()*.12).toFixed(2)+")";c3.fillRect(Math.random()*256,y+Math.random()*30,18+Math.random()*60,1)}
+ for(let i=0;i<60;i++){c3.fillStyle="rgba(56,36,18,"+(0.1+Math.random()*.22).toFixed(2)+")";c3.fillRect(Math.random()*256,y+Math.random()*29,18+Math.random()*60,1+Math.random()*1.2)}
  for(let i=0;i<3;i++){c3.fillStyle="rgba(50,32,16,.4)";c3.fillRect(Math.random()*256,y,1.4,30)}
  c3.fillStyle="rgba(50,32,16,.55)";c3.fillRect(0,y+30,256,2)}
 const txW=new THREE.CanvasTexture(cv3);txW.wrapS=txW.wrapT=THREE.RepeatWrapping;txW.repeat.set(6,4);txW.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
 const cv4=document.createElement("canvas");cv4.width=cv4.height=256;const c4=cv4.getContext("2d");
 c4.fillStyle="#d8dde2";c4.fillRect(0,0,256,256);
-for(let i=0;i<1500;i++){const x=Math.random()*256,y=Math.random()*256;c4.fillStyle=Math.random()<.5?"#ccd2d8":"#e2e7ec";c4.globalAlpha=.1+Math.random()*.2;c4.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}c4.globalAlpha=1;
-for(let ty=0;ty<256;ty+=64)for(let txx=0;txx<256;txx+=64){c4.fillStyle=Math.random()<.5?"rgba(190,198,206,.18)":"rgba(255,255,255,.16)";c4.fillRect(txx+1,ty+1,62,62)}
-c4.strokeStyle="rgba(150,158,166,.45)";c4.lineWidth=1.4;for(let k=0;k<=256;k+=64){c4.beginPath();c4.moveTo(k,0);c4.lineTo(k,256);c4.stroke();c4.beginPath();c4.moveTo(0,k);c4.lineTo(256,k);c4.stroke()}
+for(let i=0;i<1500;i++){const x=Math.random()*256,y=Math.random()*256;c4.fillStyle=Math.random()<.5?"#c2c9d0":"#e8edf2";c4.globalAlpha=.15+Math.random()*.3;c4.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}c4.globalAlpha=1;
+for(let ty=0;ty<256;ty+=64)for(let txx=0;txx<256;txx+=64){c4.fillStyle=Math.random()<.5?"rgba(176,185,194,.3)":"rgba(255,255,255,.26)";c4.fillRect(txx+1,ty+1,62,62)}
+c4.strokeStyle="rgba(140,148,156,.6)";c4.lineWidth=1.4;for(let k=0;k<=256;k+=64){c4.beginPath();c4.moveTo(k,0);c4.lineTo(k,256);c4.stroke();c4.beginPath();c4.moveTo(0,k);c4.lineTo(256,k);c4.stroke()}
 const txT=new THREE.CanvasTexture(cv4);txT.wrapS=txT.wrapT=THREE.RepeatWrapping;txT.repeat.set(10,7);txT.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
 const padM=new THREE.Mesh(new THREE.BoxGeometry(2.2,.04,2.2),new THREE.MeshLambertMaterial({color:0x888e99}));padM.position.y=.02;S.add(padM);
 
